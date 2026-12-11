@@ -150,7 +150,7 @@
       .hv-modal.hv-new-video video,.hv-modal.hv-new-video .hv-poster-layer img{object-fit:contain;object-position:center}
       .hv-modal.hv-new-video .hv-watermark-mask{display:none}
       .hv-gallery-note{margin:18px 0 0;text-align:center;color:#8e6547;font:600 12px/1.5 var(--font-sans,Arial,sans-serif)}
-      .hv-video-rail .hv-mobile-open{width:100%}
+      .hv-video-rail .hv-mobile-open{display:inline-flex;width:100%}
       @media(max-width:900px){
         .hv-wrap{grid-template-columns:minmax(0,1fr)}
         .hv-gallery{overflow:hidden}

@@ -21,6 +21,13 @@
     poster: 'assets/videos/helena-reflexao-cover-20261012.jpg'
   };
 
+  const NARCISSISM = {
+    src: 'assets/videos/helena-reflexao.mp4',
+    title: 'Narcisismo e relacionamentos',
+    duration: '2:02',
+    poster: 'assets/videos/helena-capa.webp'
+  };
+
   const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.4v11.2L18 12 8.5 6.4Z" fill="currentColor"/></svg>';
   const closeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 5 12.6 12.6-1.4 1.4L5 6.4 6.4 5Zm11.2 0L19 6.4 6.4 19 5 17.6 17.6 5Z" fill="currentColor"/></svg>';
 
@@ -128,7 +135,20 @@
       .hv-wrap{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px}
       .hv-gallery{min-width:0;width:100%}
       .hv-video-rail{display:flex;gap:18px;width:100%;align-items:flex-start}
-      .hv-video-rail>.hv-media{flex:1;min-width:0}
+      .hv-video-rail>.hv-media{flex:0 0 calc((100% - 18px)/2);min-width:0;scroll-snap-align:start}
+      .hv-video-rail{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px 0 20px}
+      .hv-video-rail::-webkit-scrollbar{display:none}
+      .hv-gallery-controls{display:flex;align-items:center;justify-content:center;gap:14px}
+      .hv-gallery-controls button{width:42px;height:42px;border:1px solid #ded5ca;border-radius:50%;background:#fff;color:#171719;cursor:pointer;font-size:20px}
+      .hv-gallery-controls button:disabled{opacity:.4;cursor:default}
+      .hv-gallery-controls .hv-gallery-note{margin:0}
+      .hv-media.hv-new-video .hv-card{background:#faf8f5}
+      .hv-media.hv-new-video .hv-card img{object-fit:contain;object-position:center}
+      .hv-media.hv-new-video .hv-card:before,.hv-media.hv-new-video .hv-card:after,.hv-media.hv-new-video .hv-card-top,.hv-media.hv-new-video .hv-card-bottom{display:none}
+      .hv-media.hv-new-video .hv-cover-play{inset:0;width:100%;height:100%;border-radius:inherit}
+      .hv-media.hv-new-video .hv-mobile-open{display:inline-flex}
+      .hv-modal.hv-new-video video,.hv-modal.hv-new-video .hv-poster-layer img{object-fit:contain;object-position:center}
+      .hv-modal.hv-new-video .hv-watermark-mask{display:none}
       .hv-gallery-note{margin:18px 0 0;text-align:center;color:#8e6547;font:600 12px/1.5 var(--font-sans,Arial,sans-serif)}
       .hv-video-rail .hv-mobile-open{width:100%}
       @media(max-width:900px){
@@ -222,6 +242,7 @@
     return {
       open(selectedVideo = VIDEO) {
         hasStarted = false;
+        modal.classList.toggle('hv-new-video', selectedVideo === NARCISSISM);
         title.textContent = selectedVideo.title;
         posterImg.src = selectedVideo.poster;
         posterImg.alt = selectedVideo.title;
@@ -287,6 +308,16 @@
       section.querySelector('.hv-heading').innerHTML = 'Um momento para <em>escutar e refletir.</em>';
       section.querySelector('.hv-lead').textContent = 'Acompanhe mais uma reflexão da Helena Ávila. Um convite para fazer uma pausa e olhar com atenção para a sua própria experiência.';
     }
+    if (selectedVideo === NARCISSISM) {
+      const media = section.querySelector('.hv-media');
+      media.classList.add('hv-new-video');
+      media.querySelector('img').alt = selectedVideo.title + ' — Helena Ávila';
+      media.querySelector('.hv-cover-play').setAttribute('aria-label', 'Assistir: ' + selectedVideo.title);
+      media.querySelector('.hv-mobile-open').setAttribute('aria-label', 'Abrir: ' + selectedVideo.title);
+      // Native click avoids opening the new card when a visitor swipes.
+      [media.querySelector('.hv-cover-play'), media.querySelector('.hv-mobile-open')].forEach(button => button.addEventListener('click', () => modal.open(selectedVideo)));
+      return section;
+    }
     bindMobileSafeOpen(section.querySelector('.hv-cover-play'), modal, selectedVideo);
     bindMobileSafeOpen(section.querySelector('.hv-mobile-open'), modal, selectedVideo);
     return section;
@@ -320,29 +351,59 @@
       const introduction = createMainSection(modal);
       marquee.insertAdjacentElement('afterend', introduction);
       const reflection = createMainSection(modal, REFLECTION);
+      const narcissism = createMainSection(modal, NARCISSISM);
       const gallery = document.createElement('div');
       gallery.className = 'hv-gallery';
       const rail = document.createElement('div');
       rail.className = 'hv-video-rail';
       rail.setAttribute('aria-label', 'Vídeos de Helena Ávila');
       rail.setAttribute('tabindex', '0');
-      rail.append(introduction.querySelector('.hv-media'), reflection.querySelector('.hv-media'));
+      rail.append(introduction.querySelector('.hv-media'), reflection.querySelector('.hv-media'), narcissism.querySelector('.hv-media'));
       gallery.appendChild(rail);
+      const controls = document.createElement('div');
+      controls.className = 'hv-gallery-controls';
+      const prev = document.createElement('button');
+      const next = document.createElement('button');
       const note = document.createElement('p');
+      prev.type = next.type = 'button';
+      prev.textContent = '←'; next.textContent = '→';
+      prev.setAttribute('aria-label', 'Vídeo anterior');
+      next.setAttribute('aria-label', 'Próximo vídeo');
       note.className = 'hv-gallery-note';
-      note.textContent = '1 de 2 · Arraste para ver o próximo vídeo →';
-      gallery.appendChild(note);
+      note.setAttribute('aria-live', 'polite');
+      controls.append(prev, note, next);
+      gallery.appendChild(controls);
       introduction.querySelector('.hv-wrap').appendChild(gallery);
-      rail.addEventListener('scroll', () => {
-        const second = rail.children[1];
-        const index = rail.scrollLeft > (second.offsetLeft - rail.children[0].offsetLeft) / 2 ? 2 : 1;
-        note.textContent = index === 1 ? '1 de 2 · Arraste para ver o próximo vídeo →' : '2 de 2 · ← Arraste para voltar';
-      }, { passive: true });
+      const items = Array.from(rail.children);
+      const position = item => item.offsetLeft - items[0].offsetLeft;
+      let index = 0;
+      const update = () => {
+        const max = rail.scrollWidth - rail.clientWidth;
+        const atEnd = max > 1 && rail.scrollLeft >= max - 3;
+        const mobile = window.matchMedia('(max-width:900px)').matches;
+        index = items.reduce((best, item, i) =>
+          Math.abs(position(item) - rail.scrollLeft) < Math.abs(position(items[best]) - rail.scrollLeft) ? i : best, 0);
+        if (atEnd && mobile) index = items.length - 1;
+        prev.disabled = rail.scrollLeft <= 2;
+        next.disabled = max <= 2 || atEnd;
+        const visibleCount = mobile ? 1 : 2;
+        const label = mobile ? (index + 1) + ' de ' + items.length : (index + 1) + '–' + Math.min(index + visibleCount, items.length) + ' de ' + items.length;
+        note.textContent = label + (mobile && !atEnd ? ' · Arraste para ver mais →' : '');
+      };
+      const move = direction => {
+        const target = Math.max(0, Math.min(items.length - 1, index + direction));
+        rail.scrollTo({left: position(items[target]), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+      };
+      prev.addEventListener('click', () => move(-1));
+      next.addEventListener('click', () => move(1));
+      rail.addEventListener('scroll', update, {passive:true});
+      window.addEventListener('resize', update, {passive:true});
       rail.addEventListener('keydown', event => {
         if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
         event.preventDefault();
-        rail.scrollBy({ left: (event.key === 'ArrowRight' ? 1 : -1) * rail.children[0].getBoundingClientRect().width, behavior: 'smooth' });
+        move(event.key === 'ArrowRight' ? 1 : -1);
       });
+      requestAnimationFrame(update);
     }
     requestAnimationFrame(initReveal);
   }

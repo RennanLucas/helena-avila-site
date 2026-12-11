@@ -25,7 +25,7 @@
     src: 'assets/videos/helena-reflexao.mp4',
     title: 'Narcisismo e relacionamentos',
     duration: '2:02',
-    poster: 'assets/videos/helena-capa.webp?v=2'
+    poster: 'assets/videos/helena-capa.webp?v=3'
   };
 
   const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.4v11.2L18 12 8.5 6.4Z" fill="currentColor"/></svg>';

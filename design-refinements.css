@@ -75,7 +75,7 @@ body>.bg-\[\#151619\]{
   background:linear-gradient(90deg,transparent,rgba(197,160,89,.5),rgba(69,99,78,.28),transparent);
   pointer-events:none;
 }
-#mainNav>div{min-height:80px;transition:min-height .32s var(--lux-ease),height .32s var(--lux-ease)}
+#mainNav>div:not(#mobileDrawer){min-height:80px;transition:min-height .32s var(--lux-ease),height .32s var(--lux-ease)}
 #mainNav nav{padding:5px;border-radius:999px;background:rgba(255,255,255,.34);border:1px solid rgba(216,209,199,.46)}
 #mainNav nav a{
   padding:9px 9px;
@@ -89,13 +89,18 @@ body>.bg-\[\#151619\]{
   background:rgba(250,248,245,.92)!important;
   box-shadow:0 12px 42px rgba(27,20,15,.085);
 }
-#mainNav.lux-scrolled>div{min-height:70px;height:70px!important}
+#mainNav.lux-scrolled>div:not(#mobileDrawer){min-height:70px;height:70px!important}
 #mainNav nav a.lux-active{
   color:#151619!important;
   background:rgba(142,101,71,.11);
   box-shadow:inset 0 0 0 1px rgba(142,101,71,.12);
 }
 #mobileDrawer{
+  height:auto!important;
+  min-height:0!important;
+  max-height:calc(100dvh - 80px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
   background:rgba(251,249,246,.98)!important;
   border-color:rgba(216,209,199,.8)!important;
   border-radius:0 0 26px 26px;
@@ -449,7 +454,7 @@ footer a{transition:color .22s ease,opacity .22s ease}
 
 @media(max-width:1023px){
   #mainNav nav{display:none!important}
-  #mainNav.lux-scrolled>div{height:68px!important;min-height:68px!important}
+  #mainNav.lux-scrolled>div:not(#mobileDrawer){height:68px!important;min-height:68px!important}
   #inicio:before{width:72vw;right:-30vw;top:18%}
   #inicio .lg\:col-span-5>div:first-child:before{inset:8% -4% -5% 8%;border-radius:34px}
   .spotlight-card-dark{border-radius:24px!important}
@@ -460,8 +465,8 @@ footer a{transition:color .22s ease,opacity .22s ease}
   :root{--lux-radius:22px;--lux-radius-lg:28px}
   html{scroll-padding-top:78px}
   .site-container{padding-left:18px!important;padding-right:18px!important}
-  #mainNav>div{height:72px!important;min-height:72px!important;padding-left:16px!important;padding-right:14px!important}
-  #mainNav.lux-scrolled>div{height:66px!important;min-height:66px!important}
+  #mainNav>div:not(#mobileDrawer){height:72px!important;min-height:72px!important;padding-left:16px!important;padding-right:14px!important}
+  #mainNav.lux-scrolled>div:not(#mobileDrawer){height:66px!important;min-height:66px!important}
   #mainNav .w-11.h-11{width:42px!important;height:42px!important}
   #mainNav .font-serif.text-lg{font-size:1.15rem!important}
   #mainNav [class*="tracking-[0.12em]"]{font-size:8px!important;letter-spacing:.115em!important}
@@ -561,4 +566,44 @@ footer a{transition:color .22s ease,opacity .22s ease}
     transition-duration:.01ms!important;
   }
   .lux-hero-portrait,.lux-magnetic{transform:none!important}
+}
+
+/* Atibaia (2026-12-23): 5 locais nas abas de consultórios e no Orientador.
+   Celular: abas 2+2+Online em largura total; orientador 2+2+Online.
+   A partir de 640px as abas viram uma fileira de 5; o orientador, 5 em 1024px+. */
+#locTabButtons .loc-tab-btn{margin-bottom:0!important}
+#locTabButtons .loc-tab-btn:last-child{grid-column:span 2}
+@media(min-width:640px){
+  #locTabButtons>div{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #locTabButtons .loc-tab-btn:last-child{grid-column:auto}
+}
+@media(max-width:639px){
+  #quizLocGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #quizLocGrid .loc-btn:last-child{grid-column:span 2}
+}
+@media(min-width:640px) and (max-width:1023px){
+  #quizLocGrid .loc-btn:last-child{grid-column:span 2}
+}
+@media(min-width:1024px){
+  #quizLocGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+/* ===== Correcoes pos-auditoria Atibaia (2026-12-23) ===== */
+/* Barra superior: tablet sem quebra dos links secundarios */
+@media(min-width:640px) and (max-width:1023px){
+  .top-status-bar .site-container{gap:1.5rem}
+  .top-status-bar .site-container>div:first-child{min-width:0}
+  .top-status-bar .site-container>div:last-child{flex-shrink:0;white-space:nowrap}
+  .top-status-bar .topbar-agenda{display:none}
+}
+/* Painel Atibaia no mobile: checklist 1 coluna, CTA em 1 linha, menos esticado */
+@media(max-width:639px){
+  #panel-atibaia .grid-cols-2{grid-template-columns:1fr!important;gap:9px!important}
+  #panel-atibaia .grid.gap-8{gap:22px!important}
+  #panel-atibaia a[class*="bg-[#F4EDE6]"]{white-space:nowrap;font-size:11px!important;letter-spacing:.04em;padding-left:14px!important;padding-right:14px!important}
+  #panel-atibaia .p-8.rounded-3xl{padding:24px 20px!important}
+  #panel-atibaia .w-16.h-16{width:52px!important;height:52px!important}
+}
+@media(max-width:767px){
+  #mobileDrawer{max-height:calc(100dvh - 72px)}
 }

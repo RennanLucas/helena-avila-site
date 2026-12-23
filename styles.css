@@ -364,9 +364,24 @@ img {
         gap: 0.5rem;
         text-align: center;
     }
-    .status-location,
     .top-status-right .status-tag {
         display: none;
+    }
+    /* Cidades de atendimento visíveis no celular, em segunda linha centrada */
+    .top-status-left {
+        display: contents;
+    }
+    .top-status-bar .status-divider {
+        display: none;
+    }
+    .top-status-right {
+        order: 2;
+    }
+    .status-location {
+        order: 3;
+        flex-basis: 100%;
+        text-align: center;
+        line-height: 1.45;
     }
 }
 

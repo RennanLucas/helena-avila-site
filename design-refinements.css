@@ -607,3 +607,8 @@ footer a{transition:color .22s ease,opacity .22s ease}
 @media(max-width:767px){
   #mobileDrawer{max-height:calc(100dvh - 72px)}
 }
+
+/* Barra fixa inferior: respiro no fim da pagina para nao cobrir CTA final/rodape no celular */
+@media(max-width:767px){
+  footer{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+}
